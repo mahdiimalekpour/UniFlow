@@ -1,0 +1,86 @@
+/* استایل‌های تکمیلی ترمیار (UniFlow) */
+body {
+  font-family: 'Vazirmatn', Tahoma, sans-serif;
+}
+
+.nav-item {
+  color: #475569;
+}
+
+.dark .nav-item {
+  color: #94a3b8;
+}
+
+.nav-item:hover {
+  background-color: #f1f5f9;
+  color: #0f172a;
+}
+
+.dark .nav-item:hover {
+  background-color: #1e293b;
+  color: #f8fafc;
+}
+
+.nav-item.active {
+  background: linear-gradient(135deg, #4f46e5, #2563eb);
+  color: #ffffff;
+  box-shadow: 0 6px 16px -4px rgba(79, 70, 229, 0.35);
+}
+
+.stat-card {
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -10px rgba(15, 23, 42, 0.12);
+}
+
+.color-dot {
+  transition: transform 0.15s ease;
+}
+
+.color-dot.active {
+  outline: 2px solid #4f46e5;
+  outline-offset: 2px;
+  transform: scale(1.12);
+}
+
+.filter-btn {
+  color: #64748b;
+  transition: all 0.15s ease;
+}
+
+.dark .filter-btn {
+  color: #94a3b8;
+}
+
+.filter-btn.active {
+  background-color: #ffffff;
+  color: #4f46e5;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+.dark .filter-btn.active {
+  background-color: #0f172a;
+  color: #818cf8;
+}
+
+/* اسکرول‌بار ظریف */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+}
