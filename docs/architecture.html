@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نمودار معماری — ترمیار (UniFlow)</title>
+  <style>
+    @page {
+      size: A4 landscape;
+      margin: 12mm;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: Tahoma, "Segoe UI", Arial, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 24px 28px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+      gap: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      color: #1e293b;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: #64748b;
+    }
+
+    .print-btn {
+      background-color: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .print-btn:hover {
+      background-color: #1d4ed8;
+    }
+
+    .diagram-wrapper {
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+      direction: ltr;
+    }
+
+    .mermaid {
+      width: 100%;
+      text-align: center;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+
+      .container {
+        border: none;
+        box-shadow: none;
+        padding: 0;
+        max-width: 100%;
+      }
+
+      .print-btn {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>نمودار معماری سامانه ترمیار (UniFlow)</h1>
+        <p class="subtitle">ارتباط لایه رابط کاربری (UI)، منطق برنامه (State Management) و لایه ذخیره‌سازی محلی (LocalStorage)</p>
+      </div>
+      <button class="print-btn" onclick="window.print()">ذخیره به عنوان PDF</button>
+    </header>
+
+    <div class="diagram-wrapper">
+      <pre class="mermaid">
+flowchart TD
+    subgraph UI["لایه رابط کاربری (UI Layer - React Components)"]
+        direction LR
+        M1["ماژول مدیریت دروس و تکالیف\n(Courses & Assignments)"]
+        M2["ماژول داشبورد و گزارش‌گیری\n(Dashboard & Analytics)"]
+        M3["ماژول اتاق تمرکز / پومودورو\n(Focus Room & Timer)"]
+    end
+
+    subgraph STATE["لایه منطق برنامه (State Management / Store)"]
+        direction TB
+        Actions["Action Dispatchers\n(افزودن، ویرایش، تیک‌زدن، ثبت جلسه تمرکز)"]
+        Store["Central App State\n(Courses, Assignments, FocusSessions, UserSettings)"]
+        Selectors["Selectors & Computed Data\n(محاسبه پیشرفت، فیلتر ددلاین‌ها، آمار مطالعه)"]
+        Actions --> Store
+        Store --> Selectors
+    end
+
+    subgraph STORAGE["لایه ذخیره‌سازی محلی (LocalStorage Persistence)"]
+        direction TB
+        Adapter["Storage Service\n(JSON Serialize / Deserialize & Validation)"]
+        LS[("Browser LocalStorage\nuniflow_courses | uniflow_assignments\nuniflow_sessions | uniflow_settings")]
+        Adapter <--> LS
+    end
+
+    M1 -->|"ارسال تغییرات درس و تکلیف"| Actions
+    M3 -->|"ثبت FocusSession پس از اتمام تایمر"| Actions
+    M1 -->|"انتخاب تکلیف برای تمرکز"| M3
+
+    Selectors -->|"داده‌های دروس و فهرست تکالیف"| M1
+    Selectors -->|"درصد پیشرفت و نمودار مطالعه"| M2
+    Selectors -->|"تنظیمات تایمر و تکلیف انتخاب‌شده"| M3
+
+    Store <-->|"خواندن اولیه و همگام‌سازی خودکار"| Adapter
+      </pre>
+    </div>
+  </div>
+
+  <script type="module">
+    import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: "default",
+      flowchart: {
+        useMaxWidth: true,
+        htmlLabels: true,
+        curve: "basis"
+      }
+    });
+  </script>
+</body>
+</html>
