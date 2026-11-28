@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>گزارش نهایی پروژه — ترمیار (UniFlow)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 16mm 16mm 18mm 16mm;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Vazirmatn', Tahoma, sans-serif;
+      background-color: #eef2f7;
+      color: #1e293b;
+      line-height: 1.85;
+      font-size: 13.5px;
+    }
+
+    /* نوار ابزار بالای صفحه (فقط در مرورگر) */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    }
+
+    .toolbar-info {
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    .toolbar-info strong {
+      color: #ffffff;
+    }
+
+    .print-btn {
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 20px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+    }
+
+    .print-btn:hover {
+      background: linear-gradient(135deg, #4f46e5, #4338ca);
+    }
+
+    /* کانتینر شبیه صفحه A4 در نمایشگر */
+    .report-container {
+      max-width: 210mm;
+      margin: 24px auto 48px;
+      background: #ffffff;
+      box-shadow: 0 10px 40px rgba(15, 23, 42, 0.08);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    /* صفحه جلد */
+    .cover-page {
+      min-height: 262mm;
+      padding: 28mm 22mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: linear-gradient(160deg, #ffffff 0%, #f8fafc 60%, #eef2ff 100%);
+      border-bottom: 1px solid #e2e8f0;
+      page-break-after: always;
+      break-after: page;
+      position: relative;
+    }
+
+    .cover-top-accent {
+      height: 8px;
+      width: 100%;
+      background: linear-gradient(90deg, #4f46e5, #0ea5e9, #6366f1);
+      border-radius: 999px;
+      margin-bottom: 28px;
+    }
+
+    .cover-header {
+      text-align: center;
+      margin-top: 12px;
+    }
+
+    .cover-course-tag {
+      display: inline-block;
+      padding: 6px 18px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #4f46e5;
+      border: 1px solid #c7d2fe;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 24px;
+    }
+
+    .cover-logo {
+      width: 82px;
+      height: 82px;
+      margin: 0 auto 20px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #6366f1, #2563eb);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+      font-weight: 900;
+      box-shadow: 0 14px 30px rgba(79, 70, 229, 0.25);
+    }
+
+    .cover-title {
+      font-size: 32px;
+      font-weight: 900;
+      color: #0f172a;
+      margin: 0 0 10px;
+      letter-spacing: -0.5px;
+    }
+
+    .cover-subtitle {
+      font-size: 17px;
+      font-weight: 600;
+      color: #475569;
+      margin: 0 auto;
+      max-width: 480px;
+    }
+
+    .cover-summary-box {
+      margin: 36px auto;
+      padding: 20px 24px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-right: 4px solid #4f46e5;
+      border-radius: 14px;
+      max-width: 520px;
+      font-size: 13px;
+      color: #334155;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+
+    .cover-meta-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 22px 28px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+    }
+
+    .cover-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px 24px;
+    }
+
+    .meta-item-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #64748b;
+      margin-bottom: 4px;
+    }
+
+    .meta-item-value {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #0f172a;
+      padding-bottom: 4px;
+      border-bottom: 1px dashed #cbd5e1;
+    }
+
+    .cover-footer {
+      text-align: center;
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 24px;
+    }
+
+    /* محتوای اصلی گزارش */
+    .report-body {
+      padding: 16mm 18mm;
+    }
+
+    .section {
+      margin-bottom: 28px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #e2e8f0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    .section-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: #4f46e5;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    h3 {
+      margin: 16px 0 8px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #1e293b;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    p {
+      margin: 0 0 10px;
+      text-align: justify;
+    }
+
+    ul, ol {
+      margin: 6px 0 12px;
+      padding-right: 22px;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    .callout {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-right: 4px solid #4f46e5;
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin: 12px 0;
+      break-inside: avoid;
+    }
+
+    .callout-title {
+      font-weight: 800;
+      color: #4f46e5;
+      margin-bottom: 4px;
+      font-size: 13.5px;
+    }
+
+    /* جداول */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0 18px;
+      font-size: 12.2px;
+      break-inside: avoid;
+    }
+
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 8px 10px;
+      text-align: right;
+      vertical-align: top;
+    }
+
+    th {
+      background-color: #eef2ff;
+      color: #1e1b4b;
+      font-weight: 800;
+    }
+
+    tr:nth-child(even) td {
+      background-color: #f8fafc;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .badge-mvp {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .badge-future {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    /* نمودار معماری SVG */
+    .arch-box {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px;
+      background: #f8fafc;
+      margin: 14px 0;
+      text-align: center;
+      break-inside: avoid;
+    }
+
+    /* گالری تصاویر UI */
+    .ui-figure {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px;
+      background: #f8fafc;
+      margin: 16px 0 22px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .ui-figure img {
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      display: block;
+    }
+
+    .ui-caption {
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: #334155;
+    }
+
+    .ui-caption strong {
+      color: #0f172a;
+    }
+
+    .page-break {
+      page-break-before: always;
+      break-before: page;
+    }
+
+    code {
+      font-family: Consolas, monospace;
+      background: #f1f5f9;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 12px;
+      color: #334155;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    /* تنظیمات چاپ PDF */
+    @media print {
+      body {
+        background: #ffffff;
+      }
+
+      .toolbar {
+        display: none !important;
+      }
+
+      .report-container {
+        margin: 0;
+        box-shadow: none;
+        border-radius: 0;
+        max-width: 100%;
+      }
+
+      .cover-page {
+        min-height: 260mm;
+        border-bottom: none;
+      }
+
+      .report-body {
+        padding: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- نوار ابزار -->
+  <div class="toolbar">
+    <div class="toolbar-info">
+      <strong>گزارش نهایی پروژه ترمیار (UniFlow)</strong> — پیش‌نمایش چاپ A4 (در پنجره چاپ گزینه <strong>Background graphics</strong> را فعال کنید)
+    </div>
+    <button class="print-btn" onclick="window.print()">چاپ / ذخیره به عنوان PDF</button>
+  </div>
+
+  <div class="report-container">
+    <!-- ==================== صفحه جلد ==================== -->
+    <section class="cover-page">
+      <div>
+        <div class="cover-top-accent"></div>
+        <div class="cover-header">
+          <div class="cover-course-tag">پروژه درس مهندسی نرم‌افزار</div>
+          <div class="cover-logo">ت</div>
+          <h1 class="cover-title">ترمیار (UniFlow)</h1>
+          <p class="cover-subtitle">سامانه هوشمند مدیریت ترم، تکالیف و زمان مطالعه دانشجویی</p>
+        </div>
+
+        <div class="cover-summary-box">
+          <strong>چکیده گزارش:</strong> این مستند شامل تبیین مسئله، تحلیل نیازمندی‌ها و کاربران هدف، بررسی نمونه‌های مشابه، طراحی معماری ماژولار، مستندسازی رابط کاربری، معرفی نمونه اولیه تعاملی (Demo)، بررسی محدودیت‌های نسخه فعلی و نقشه راه توسعه آینده سامانه «ترمیار» است.
+        </div>
+      </div>
+
+      <div>
+        <div class="cover-meta-card">
+          <div class="cover-meta-grid">
+            <div>
+              <div class="meta-item-label">نام و نام خانوادگی دانشجو</div>
+              <div class="meta-item-value">[نام و نام خانوادگی شما]</div>
+            </div>
+            <div>
+              <div class="meta-item-label">شماره دانشجویی</div>
+              <div class="meta-item-value">[شماره دانشجویی شما]</div>
+            </div>
+            <div>
+              <div class="meta-item-label">نام پروژه</div>
+              <div class="meta-item-value">ترمیار (UniFlow)</div>
+            </div>
+            <div>
+              <div class="meta-item-label">تاریخ تحویل</div>
+              <div class="meta-item-value">پاییز ۱۴۰۵</div>
+            </div>
+          </div>
+        </div>
+        <div class="cover-footer">
+          مخزن گیت‌هاب: <code>https://github.com/mahdiimalekpour/UniFlow</code>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== متن اصلی گزارش ==================== -->
+    <div class="report-body">
+
+      <!-- بخش ۱ -->
+      <section class="section">
+        <div class="section-header">
+          <span class="section-num">۱</span>
+          <h2>معرفی پروژه و مسئله انتخاب‌شده</h2>
+        </div>
+        <p>
+          پروژه <strong>«ترمیار (UniFlow)»</strong> یک سامانه وب‌محور برای مدیریت یکپارچه امور تحصیلی دانشجویان در طول یک نیم‌سال دانشگاهی است. در نظام آموزشی دانشگاهی، دانشجویان هم‌زمان چندین درس مختلف را با تمرین‌های هفتگی، پروژه‌های عملی، کوییزها و امتحانات میان‌ترم و پایان‌ترم می‌گذرانند.
+        </p>
+        <h3>شرح دقیق مسئله</h3>
+        <ul>
+          <li><strong>پراکندگی ددلاین تمرین‌ها و پروژه‌ها:</strong> مهلت تحویل تکالیف در سامانه‌های LMS دانشگاه، گروه‌های پیام‌رسان، ایمیل اساتید و یادداشت‌های پراکنده پخش شده است.</li>
+          <li><strong>نبود دید یکپارچه نسبت به امتحانات:</strong> تاریخ آزمون‌ها اغلب در فایل‌های طرح درس (Syllabus) پنهان است و با برنامه روزانه دانشجو هم‌تراز نمی‌شود.</li>
+          <li><strong>مدیریت نامنظم جزوه‌ها و منابع:</strong> فایل‌ها و لینک‌های درسی بدون ساختار درس‌محور در پوشه‌ها و چت‌ها گم می‌شوند.</li>
+          <li><strong>جدایی برنامه‌ریزی از اجرای مطالعه:</strong> ابزارهای عمومی فهرست کارها (To-Do) فاقد درک ساختار «ترم و درس» هستند و زمان مطالعه واقعی (مانند تایمر پومودورو) را به تکالیف متصل نمی‌کنند.</li>
+        </ul>
+        <p>
+          حل این مسئله از نظر کاهش استرس تحصیلی، پیشگیری از فراموشی مهلت‌های تحویل، شناسایی هفته‌های پرتراکم و تبدیل برنامه‌ریزی ذهنی به زمان مطالعه قابل اندازه‌گیری اهمیت بالایی دارد.
+        </p>
+      </section>
+
+      <!-- بخش ۲ -->
+      <section class="section">
+        <div class="section-header">
+          <span class="section-num">۲</span>
+          <h2>توضیح راهکار نرم‌افزاری پیشنهادی</h2>
+        </div>
+        <p>
+          راهکار پیشنهادی، طراحی و پیاده‌سازی یک وب‌اپلیکیشن سبک، سریع و کاملاً بومی‌سازی‌شده به نام <strong>ترمیار (UniFlow)</strong> است که چهار رکن اصلی مدیریت تحصیلی را در یک محیط واحد ترکیب می‌کند:
+        </p>
+        <ol>
+          <li><strong>ساختاردهی ترم‌محور و درس‌محور:</strong> تعریف دروس ترم با رنگ اختصاصی و نام استاد به‌طوری که تمام تکالیف و جلسات مطالعه به درس مربوطه متصل باشند.</li>
+          <li><strong>مدیریت متمرکز ددلاین‌ها و اولویت‌ها:</strong> ثبت تکالیف با تاریخ مهلت تحویل (نمایش شمسی)، سطح اولویت (فوری، متوسط، عادی) و وضعیت انجام.</li>
+          <li><strong>اتاق تمرکز پومودورو متصل به تکلیف:</strong> انتخاب مستقیم یک تکلیف به‌عنوان هدف جلسه مطالعه و اجرای تایمر ۲۵ دقیقه تمرکز / ۵ دقیقه استراحت با ثبت خودکار زمان در آمار کاربر.</li>
+          <li><strong>داشبورد و تحلیل پیشرفت:</strong> نمایش نرخ تکمیل تکالیف، کارهای نزدیک به ددلاین و نمودار ساعات مطالعه هفتگی.</li>
+        </ol>
+      </section>
+
+      <!-- بخش ۳ -->
+      <section class="section">
+        <div class="section-header">
+          <span class="section-num">۳</span>
+          <h2>تحلیل نیازمندی‌ها و معرفی کاربران هدف</h2>
+        </div>
+        <h3>کاربران هدف</h3>
+        <p>
+          کاربران اصلی سامانه <strong>دانشجویان دوره کارشناسی</strong> (درگیر با ۵ تا ۸ درس هم‌زمان و تمرین‌های متعدد) و <strong>دانشجویان تحصیلات تکمیلی</strong> (نیازمند ردیابی دقیق ساعات مطالعه و پروژه‌های پژوهشی) هستند. مهم‌ترین انتظارات این کاربران شامل راه‌اندازی سریع بدون پیچیدگی، پشتیبانی کامل از زبان فارسی (RTL) و تاریخ شمسی، و دسترسی یکجا به تکالیف و ابزار تمرکز است.
+        </p>
+
+        <h3>تفکیک قابلیت‌های نسخه اولیه (MVP) و توسعه آینده</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>شناسه</th>
+              <th>قابلیت</th>
+              <th>وضعیت</th>
+              <th>توضیح دامنه</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>F1</td>
+              <td>تعریف دروس ترم و برچسب رنگی</td>
+              <td><span class="badge badge-mvp">MVP</span></td>
+              <td>افزودن/حذف درس با نام استاد و رنگ اختصاصی</td>
+            </tr>
+            <tr>
+              <td>F2</td>
+              <td>مدیریت تکالیف، ددلاین و اولویت</td>
+              <td><span class="badge badge-mvp">MVP</span></td>
+              <td>ثبت، فیلتر (همه/در انتظار/انجام‌شده)، تیک‌زدن و حذف</td>
+            </tr>
+            <tr>
+              <td>F3</td>
+              <td>داشبورد وضعیت و ددلاین‌های نزدیک</td>
+              <td><span class="badge badge-mvp">MVP</span></td>
+              <td>آمار سریع، درصد پیشرفت ترم و تیک‌زدن سریع تکالیف</td>
+            </tr>
+            <tr>
+              <td>F4</td>
+              <td>تایمر پومودورو متصل به تکلیف</td>
+              <td><span class="badge badge-mvp">MVP</span></td>
+              <td>چرخه‌های ۲۵/۵ دقیقه و ثبت خودکار یا دستی جلسه مطالعه</td>
+            </tr>
+            <tr>
+              <td>F5</td>
+              <td>گزارش و نمودارهای پیشرفت</td>
+              <td><span class="badge badge-mvp">MVP</span></td>
+              <td>نمودار ستونی ساعات مطالعه هفتگی و نمودار دایره‌ای تکالیف</td>
+            </tr>
+            <tr>
+              <td>F6</td>
+              <td>همگام‌سازی ابری و احراز هویت</td>
+              <td><span class="badge badge-future">آینده</span></td>
+              <td>ورود کاربر و دسترسی چنددستگاهی با پایگاه داده ابری</td>
+            </tr>
+            <tr>
+              <td>F7</td>
+              <td>تقویم شمسی تعاملی و اتصال به LMS</td>
+              <td><span class="badge badge-future">آینده</span></td>
+              <td>دریافت خودکار ددلاین‌ها و نمایش ماهانه کشیدن و رها کردن</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- بخش ۴ -->
+      <section class="section">
+        <div class="section-header">
+          <span class="section-num">۴</span>
+          <h2>بررسی نمونه‌های مشابه</h2>
+        </div>
+        <p>
+          پیش از طراحی ترمیار، سه ابزار مطرح <strong>Notion</strong>، <strong>Todoist</strong> و <strong>MyStudyLife</strong> از منظر نیازهای دانشجوی ایرانی بررسی شدند:
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>معیار مقایسه</th>
+              <th>Notion</th>
+              <th>Todoist</th>
+              <th>MyStudyLife</th>
+              <th>ترمیار (UniFlow)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>ساختار بومی ترم و درس</td>
+              <td>نیازمند ساخت دستی/قالب</td>
+              <td>ندارد (پروژه عمومی)</td>
+              <td>دارد</td>
+              <td>دارد (ساختار ترم‌محور)</td>
+            </tr>
+            <tr>
+              <td>تقویم شمسی و رابط فارسی RTL</td>
+              <td>ندارد</td>
+              <td>پشتیبانی ناقص</td>
+              <td>ندارد</td>
+              <td>کامل و بومی</td>
+            </tr>
+            <tr>
+              <td>تایمر پومودورو متصل به تکلیف</td>
+              <td>نیاز به ویجت خارجی</td>
+              <td>نیاز به افزونه جدا</td>
+              <td>ندارد</td>
+              <td>یکپارچه و بومی</td>
+            </tr>
+            <tr>
+              <td>نقطه ضعف اصلی</td>
+              <td>پیچیدگی زیاد و راه‌اندازی زمان‌بر</td>
+              <td>نبود ساختار درسی و تایمر تمرکز</td>
+              <td>رابط قدیمی و نبود ابزار تمرکز</td>
+              <td>ذخیره‌سازی محلی در نسخه اولیه</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="callout">
+          <div class="callout-title">مزیت رقابتی ترمیار</div>
+          رابط کاربری ساده و بومی‌سازی‌شده برای تقویم و ساختار ترم دانشگاهی ایران، در کنار یکپارچه‌سازی مستقیم فهرست تکالیف با تایمر پومودورو بدون پیچیدگی اضافی.
+        </div>
+      </section>
+
+      <!-- بخش ۵ -->
+      <section class="section page-break">
+        <div class="section-header">
+          <span class="section-num">۵</span>
+          <h2>معماری اولیه نرم‌افزار</h2>
+        </div>
+        <p>
+          معماری نسخه اولیه ترمیار بر پایه الگوی لایه‌ای و ماژولار در سمت کلاینت طراحی شده است تا جداسازی مسئولیت‌ها (Separation of Concerns) به خوبی رعایت شود:
+        </p>
+        <ul>
+          <li><strong>لایه رابط کاربری (UI Layer):</strong> شامل ماژول‌های داشبورد و گزارش‌گیری، مدیریت دروس و تکالیف، و اتاق تمرکز پومودورو.</li>
+          <li><strong>لایه منطق برنامه (State Management):</strong> مدیریت متمرکز وضعیت دروس، تکالیف و جلسات تمرکز؛ محاسبه درصد پیشرفت و فیلتر ددلاین‌ها.</li>
+          <li><strong>لایه ذخیره‌سازی محلی (LocalStorage Persistence):</strong> تبدیل داده‌ها به JSON و ذخیره در کلیدهای اختصاصی مرورگر (<code>courses</code>، <code>tasks</code>، <code>sessions</code>، <code>theme</code>).</li>
+        </ul>
+
+        <div class="arch-box">
+          <svg viewBox="0 0 760 310" width="100%" style="max-width:680px;height:auto;font-family:Vazirmatn,Tahoma,sans-serif;" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#4f46e5" />
+              </marker>
+            </defs>
+            <!-- UI Layer -->
+            <rect x="20" y="15" width="720" height="86" rx="12" fill="#eef2ff" stroke="#818cf8" stroke-width="1.5"/>
+            <text x="380" y="36" text-anchor="middle" font-size="12" font-weight="800" fill="#312e81">لایه رابط کاربری (UI Layer)</text>
+            <rect x="45" y="48" width="200" height="40" rx="8" fill="#ffffff" stroke="#6366f1"/>
+            <text x="145" y="73" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">داشبورد و گزارش‌گیری</text>
+            <rect x="280" y="48" width="200" height="40" rx="8" fill="#ffffff" stroke="#6366f1"/>
+            <text x="380" y="73" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">مدیریت دروس و تکالیف</text>
+            <rect x="515" y="48" width="200" height="40" rx="8" fill="#ffffff" stroke="#6366f1"/>
+            <text x="615" y="73" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">اتاق تمرکز (پومودورو)</text>
+
+            <!-- Arrows UI <-> State -->
+            <line x1="145" y1="88" x2="260" y2="132" stroke="#4f46e5" stroke-width="1.8" marker-end="url(#arrow)"/>
+            <line x1="380" y1="88" x2="380" y2="130" stroke="#4f46e5" stroke-width="1.8" marker-end="url(#arrow)"/>
+            <line x1="615" y1="88" x2="500" y2="132" stroke="#4f46e5" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+            <!-- State Layer -->
+            <rect x="130" y="134" width="500" height="70" rx="12" fill="#f0fdf4" stroke="#34d399" stroke-width="1.5"/>
+            <text x="380" y="158" text-anchor="middle" font-size="12" font-weight="800" fill="#065f46">لایه منطق برنامه (State Management &amp; Selectors)</text>
+            <text x="380" y="182" text-anchor="middle" font-size="11" fill="#047857">مدیریت وضعیت Courses، Tasks، FocusSessions و محاسبه آمار پیشرفت</text>
+
+            <!-- Arrow State <-> Storage -->
+            <line x1="380" y1="204" x2="380" y2="236" stroke="#4f46e5" stroke-width="2" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+
+            <!-- Storage Layer -->
+            <rect x="170" y="238" width="420" height="56" rx="12" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="380" y="261" text-anchor="middle" font-size="12" font-weight="800" fill="#92400e">لایه ذخیره‌سازی محلی (Browser LocalStorage)</text>
+            <text x="380" y="280" text-anchor="middle" font-size="10.5" fill="#b45309">uniflow_courses_v2 | uniflow_tasks_v2 | uniflow_sessions_v2 | uniflow_theme_v2</text>
+          </svg>
+        </div>
+
+        <h3>مدل‌های داده‌ای اصلی</h3>
+        <p>
+          ساختار داده‌ها پیرامون چهار موجودیت کلیدی طراحی شده است: <code>Course</code> (اطلاعات درس و رنگ برچسب)، <code>Assignment/Task</code> (عنوان، کلید درس، ددلاین، اولویت و وضعیت انجام)، <code>FocusSession</code> (مدت تمرکز، درس و تکلیف مرتبط، روز هفته) و <code>UserSettings</code> (تنظیمات تم و مدت پومودورو).
+        </p>
+      </section>
+
+      <!-- بخش ۶ -->
+      <section class="section">
+        <div class="section-header">
+          <span class="section-num">۶</span>
+          <h2>تصاویر و توضیحات رابط کاربری</h2>
+        </div>
+        <p>
+          رابط کاربری ترمیار با رویکرد مینیمال و مدرن (سبک داشبوردهای SaaS)، فونت فارسی <strong>Vazirmatn</strong>، چیدمان راست‌به‌چپ (RTL) و پشتیبانی از دو حالت روشن و تاریک طراحی شده است.
+        </p>
+
+        <div class="ui-figure">
+          <img src="../designs/dashboard.png" alt="نمای داشبورد ترمیار" />
+          <div class="ui-caption">
+            <strong>شکل ۱ — صفحه داشبورد:</strong> نمایش ۴ کارت آمار سریع (دروس فعال، تکالیف باقیمانده، درصد پیشرفت ترم و ساعات مطالعه)، فهرست تکالیف نزدیک به ددلاین با قابلیت تیک‌زدن فوری و کارت میانبر شروع تایمر پومودورو.
+          </div>
+        </div>
+
+        <div class="ui-figure">
+          <img src="../designs/tasks.png" alt="نمای مدیریت دروس و تکالیف" />
+          <div class="ui-caption">
+            <strong>شکل ۲ — صفحه دروس و تکالیف:</strong> امکان تعریف درس جدید با نام استاد و رنگ اختصاصی، ثبت تکلیف جدید با تعیین اولویت و ددلاین، فیلتر بر اساس وضعیت (همه / در انتظار / انجام‌شده) و شروع مستقیم تمرکز روی هر تکلیف.
+          </div>
+        </div>
+
+        <div class="ui-figure">
+          <img src="../designs/pomodoro.png" alt="نمای اتاق تمرکز پومودورو" />
+          <div class="ui-caption">
+            <strong>شکل ۳ — اتاق تمرکز (پومودورو):</strong> تایمر حلقه‌ای تعاملی با چرخه‌های ۲۵ دقیقه تمرکز و ۵ دقیقه استراحت، امکان انتخاب تکلیف هدف، ثبت خودکار یا دستی جلسه مطالعه و نمایش تاریخچه آخرین جلسات.
+          </div>
+        </div>
+
+        <div class="ui-figure">
+          <img src="../designs/analytics.png" alt="نمای گزارش و آمار مطالعه" />
+          <div class="ui-caption">
+            <strong>شکل ۴ — گزارش و آمار مطالعه:</strong> بنر انگیزشی پویا متناسب با درصد پیشرفت، نمودار ستونی ساعات مطالعه در روزهای هفته (شنبه تا جمعه) و نمودار دایره‌ای نسبت تکالیف تکمیل‌شده به باقیمانده.
+          </div>
+        </div>
+      </section>
+
+      <!-- بخش ۷ -->
+      <section class="section">
+        <div class="section-header">
+          <span class="section-num">۷</span>
+          <h2>معرفی قابلیت‌های نمونه اولیه (Demo)</h2>
+        </div>
+        <p>
+          نمونه اولیه تعاملی سامانه در پوشه <code>demo/</code> بدون نیاز به سرور یا نصب پکیج (با بهره‌گیری از HTML5، CSS3، Tailwind CSS، Chart.js و JavaScript خالص) پیاده‌سازی شده و شامل قابلیت‌های زیر است:
+        </p>
+        <ul>
+          <li><strong>بارگذاری خودکار داده‌های نمونه (Seed Data):</strong> در اولین اجرا، دروس واقعی («مهندسی نرم‌افزار»، «هوش مصنوعی»، «طراحی الگوریتم» و «پایگاه داده‌ها») به همراه تکالیف و جلسات مطالعه بارگذاری می‌شوند و با دکمه «بازنشانی داده‌های نمونه» قابل بازیابی هستند.</li>
+          <li><strong>ماندگاری کامل در LocalStorage:</strong> تمامی تغییرات کاربر در دروس، تکالیف، جلسات پومودورو و تم انتخابی پس از رفرش صفحه حفظ می‌شوند.</li>
+          <li><strong>تایمر واقعی و ثبت فوری مطالعه:</strong> تایمر پومودورو به‌صورت ثانیه‌شمار واقعی کار می‌کند و برای نمایش سریع در ارائه، دکمه «ذخیره ۲۵ دقیقه» نیز تعبیه شده است.</li>
+          <li><strong>طراحی واکنش‌گرا و دوحالته:</strong> پشتیبانی کامل از نمای موبایل (منوی کشویی) و دسکتاپ به همراه تغییر آنی تم روشن و تاریک.</li>
+        </ul>
+      </section>
+
+      <!-- بخش ۸ -->
+      <section class="section">
+        <div class="section-header">
+          <span class="section-num">۸</span>
+          <h2>محدودیت‌های نسخه فعلی</h2>
+        </div>
+        <ul>
+          <li><strong>ذخیره‌سازی محلی در مرورگر (LocalStorage):</strong> داده‌ها صرفاً در مرورگر فعلی کاربر ذخیره می‌شوند و در صورت پاک کردن حافظه مرورگر یا تغییر دستگاه، در دسترس نخواهند بود.</li>
+          <li><strong>نبود همگام‌سازی ابری و حساب کاربری واقعی:</strong> در نسخه MVP سیستم احراز هویت سمت سرور و پایگاه داده مرکزی وجود ندارد.</li>
+          <li><strong>نبود اعلان‌های پس‌زمینه (Push Notifications):</strong> هشدار پایان تایمر یا نزدیک‌شدن ددلاین تنها زمانی که صفحه مرورگر باز باشد نمایش داده می‌شود.</li>
+          <li><strong>عدم آپلود مستقیم فایل‌های جزوه:</strong> در این نسخه امکان بارگذاری فایل‌های حجیم PDF وجود ندارد.</li>
+        </ul>
+      </section>
+
+      <!-- بخش ۹ -->
+      <section class="section">
+        <div class="section-header">
+          <span class="section-num">۹</span>
+          <h2>قابلیت‌های پیشنهادی برای توسعه در آینده</h2>
+        </div>
+        <ol>
+          <li><strong>پیاده‌سازی بک‌اند و همگام‌سازی ابری:</strong> اتصال به پایگاه داده ابری و احراز هویت (JWT/OAuth) برای دسترسی هم‌زمان در موبایل و لپ‌تاپ.</li>
+          <li><strong>اتصال به سامانه‌های دانشگاهی (LMS) و تقویم گوگل:</strong> دریافت خودکار ددلاین تمرین‌ها و امتحانات از سامانه آموزش دانشگاه.</li>
+          <li><strong>برنامه‌ریز هوشمند مطالعه (Smart Scheduler):</strong> پیشنهاد خودکار زمان‌بندی مطالعه بر اساس سختی درس، حجم تکالیف و روزهای خالی دانشجو.</li>
+          <li><strong>فضای کار گروهی برای پروژه‌های درسی:</strong> امکان اشتراک‌گذاری وظایف پروژه‌های تیمی بین هم‌گروهی‌ها.</li>
+          <li><strong>تبدیل به PWA کامل و اپلیکیشن موبایل:</strong> پشتیبانی آفلاین و ارسال اعلان‌های Push برای یادآوری ددلاین‌ها.</li>
+        </ol>
+      </section>
+
+    </div>
+  </div>
+</body>
+</html>
