@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl" class="light">
+<html lang="fa" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ترمیار (UniFlow) — سامانه هوشمند مدیریت ترم و تکالیف دانشجویی</title>
 
-  <!-- فونت فارسی Vazirmatn -->
+  <!-- فونت Vazirmatn -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -18,424 +18,444 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Vazirmatn', 'Tahoma', 'sans-serif'],
+            sans: ['Vazirmatn', 'system-ui', 'sans-serif'],
           },
-          colors: {
-            brand: {
-              50: '#eef2ff',
-              100: '#e0e7ff',
-              200: '#c7d2fe',
-              500: '#6366f1',
-              600: '#4f46e5',
-              700: '#4338ca',
-              900: '#312e81',
-            }
-          }
-        }
-      }
+        },
+      },
     };
   </script>
 
-  <!-- Chart.js CDN -->
+  <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 
-  <!-- استایل اختصاصی -->
   <link rel="stylesheet" href="style.css" />
 </head>
-<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200">
-  <div class="min-h-screen flex flex-col lg:flex-row">
+<body class="font-sans antialiased transition-colors duration-300">
+
+  <!-- صفحه اسپلش هنگام لود -->
+  <div id="splash" class="splash-screen">
+    <div class="splash-logo">
+      <svg width="56" height="56" viewBox="0 0 56 56" fill="none"><defs><linearGradient id="lg1" x1="0" y1="0" x2="56" y2="56"><stop offset="0%" stop-color="#818cf8"/><stop offset="100%" stop-color="#6366f1"/></linearGradient></defs><rect width="56" height="56" rx="16" fill="url(#lg1)"/><text x="28" y="37" text-anchor="middle" fill="#fff" font-size="26" font-weight="800" font-family="Vazirmatn,sans-serif">ت</text></svg>
+      <div class="splash-text">ترمیار <span>UniFlow</span></div>
+    </div>
+    <div class="splash-bar"><div class="splash-bar-inner"></div></div>
+  </div>
+
+  <div id="app" class="app-wrapper">
     <!-- هدر موبایل -->
-    <header class="lg:hidden flex items-center justify-between px-4 py-3 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30">
+    <header class="mobile-header">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 text-white flex items-center justify-center font-extrabold shadow-sm">
-          ت
-        </div>
-        <div>
-          <h1 class="text-base font-bold leading-tight">ترمیار <span class="text-xs font-medium text-indigo-600 dark:text-indigo-400">UniFlow</span></h1>
+        <div class="logo-icon-sm">ت</div>
+        <div class="leading-tight">
+          <div class="text-[15px] font-bold text-[var(--text-primary)]">ترمیار</div>
+          <div class="text-[10px] font-medium text-[var(--text-muted)]">UniFlow</div>
         </div>
       </div>
       <div class="flex items-center gap-2">
-        <button id="theme-toggle-mobile" type="button" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300" title="تغییر تم">
-          🌙
+        <button id="theme-toggle-mobile" type="button" class="mobile-action-btn" title="تغییر تم">
+          <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         </button>
-        <button id="mobile-menu-btn" type="button" class="p-2 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-300 font-semibold text-sm">
-          منو ☰
+        <button id="mobile-menu-btn" type="button" class="mobile-action-btn accent">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
       </div>
     </header>
 
-    <!-- سایدبار راست‌چین -->
-    <aside id="sidebar" class="fixed inset-y-0 right-0 z-40 w-72 bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 flex flex-col justify-between transform translate-x-full lg:translate-x-0 lg:static lg:inset-auto transition-transform duration-200 ease-in-out">
-      <div>
-        <!-- لوگو و نام برند -->
-        <div class="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-          <div class="flex items-center gap-3">
-            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-600 via-blue-600 to-sky-500 text-white flex items-center justify-center text-lg font-extrabold shadow-md shadow-indigo-500/20">
-              ت
-            </div>
-            <div>
-              <div class="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">ترمیار</div>
-              <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">UniFlow • دستیار ترم دانشجو</div>
-            </div>
+    <!-- سایدبار -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-top">
+        <!-- برند -->
+        <div class="sidebar-brand">
+          <div class="logo-icon">
+            <svg width="40" height="40" viewBox="0 0 40 40" fill="none"><defs><linearGradient id="lg2" x1="0" y1="0" x2="40" y2="40"><stop offset="0%" stop-color="#a5b4fc"/><stop offset="50%" stop-color="#818cf8"/><stop offset="100%" stop-color="#6366f1"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#lg2)"/><text x="20" y="27" text-anchor="middle" fill="#fff" font-size="18" font-weight="800" font-family="Vazirmatn,sans-serif">ت</text></svg>
           </div>
-          <button id="close-sidebar-btn" type="button" class="lg:hidden text-slate-400 hover:text-slate-600 text-xl">✕</button>
+          <div>
+            <div class="text-[17px] font-extrabold text-[var(--text-primary)] tracking-tight">ترمیار</div>
+            <div class="text-[11px] font-medium text-[var(--text-muted)]">UniFlow • دستیار ترم</div>
+          </div>
+          <button id="close-sidebar-btn" type="button" class="sidebar-close-btn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
         </div>
 
-        <!-- اطلاعات ترم -->
-        <div class="px-5 pt-5 pb-2">
-          <div class="rounded-xl bg-gradient-to-l from-indigo-50 to-blue-50 dark:from-indigo-950/50 dark:to-slate-800/70 border border-indigo-100 dark:border-indigo-900/50 p-3.5">
-            <div class="text-xs text-indigo-600 dark:text-indigo-300 font-semibold">ترم فعال</div>
-            <div class="text-sm font-bold text-slate-800 dark:text-slate-100 mt-0.5">نیم‌سال اول ۱۴۰۵–۱۴۰۶</div>
+        <!-- کارت اطلاعات ترم -->
+        <div class="term-card">
+          <div class="term-card-label">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            ترم فعال
           </div>
+          <div class="term-card-value">نیم‌سال اول ۱۴۰۵–۱۴۰۶</div>
         </div>
 
-        <!-- منوی ناوبری ۴ صفحه اصلی -->
-        <nav class="p-4 space-y-1.5" aria-label="منوی اصلی">
-          <button type="button" data-page="dashboard" class="nav-item active w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all">
-            <span class="text-lg">🏠</span>
+        <!-- ناوبری -->
+        <nav class="sidebar-nav" aria-label="منوی اصلی">
+          <button type="button" data-page="dashboard" class="nav-item active">
+            <span class="nav-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            </span>
             <span>داشبورد</span>
           </button>
-          <button type="button" data-page="courses" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all">
-            <span class="text-lg">📚</span>
+          <button type="button" data-page="courses" class="nav-item">
+            <span class="nav-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            </span>
             <span>دروس و تکالیف</span>
           </button>
-          <button type="button" data-page="focus" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all">
-            <span class="text-lg">⏱️</span>
-            <span>اتاق تمرکز (پومودورو)</span>
-            <span id="sidebar-timer-badge" class="hidden mr-auto text-[11px] px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300 font-bold">فعال</span>
+          <button type="button" data-page="focus" class="nav-item">
+            <span class="nav-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </span>
+            <span>اتاق تمرکز</span>
+            <span id="sidebar-timer-badge" class="nav-badge hidden">فعال</span>
           </button>
-          <button type="button" data-page="analytics" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all">
-            <span class="text-lg">📊</span>
-            <span>گزارش و آمار مطالعه</span>
+          <button type="button" data-page="analytics" class="nav-item">
+            <span class="nav-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            </span>
+            <span>آمار مطالعه</span>
           </button>
         </nav>
       </div>
 
       <!-- فوتر سایدبار -->
-      <div class="p-4 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
-        <button id="theme-toggle" type="button" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-colors">
-          <span>حالت نمایش</span>
-          <span id="theme-label">☀️ روشن</span>
+      <div class="sidebar-footer">
+        <button id="theme-toggle" type="button" class="theme-toggle-btn">
+          <span class="flex items-center gap-2">
+            <svg class="sun-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+            <svg class="moon-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <span id="theme-label">حالت روشن</span>
+          </span>
+          <div class="theme-switch"><div class="theme-switch-dot"></div></div>
         </button>
-        <button id="reset-demo-btn" type="button" class="w-full flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-rose-50 dark:hover:bg-rose-950/30 hover:border-rose-200 dark:hover:border-rose-800 text-xs font-medium text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 transition-colors">
-          <span>↺</span>
-          <span>بازنشانی داده‌های نمونه</span>
+        <button id="reset-demo-btn" type="button" class="reset-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          بازنشانی داده‌های نمونه
         </button>
       </div>
     </aside>
 
     <!-- پس‌زمینه تیره موبایل -->
-    <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden"></div>
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
 
     <!-- محتوای اصلی -->
-    <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
-      <!-- اعلان Toast -->
-      <div id="toast" class="fixed bottom-5 left-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-900 dark:bg-indigo-600 text-white text-sm font-medium shadow-xl">
-        <span id="toast-icon">✅</span>
+    <main class="main-content">
+
+      <!-- Toast -->
+      <div id="toast" class="toast">
+        <span id="toast-icon" class="toast-icon">✅</span>
         <span id="toast-message">عملیات انجام شد</span>
+        <div class="toast-progress"></div>
       </div>
 
-      <!-- ۱. صفحه داشبورد -->
-      <section id="page-dashboard" class="page-section space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <!-- ========== ۱. داشبورد ========== -->
+      <section id="page-dashboard" class="page-section">
+        <div class="page-header">
           <div>
-            <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">سلام دانشجوی پرتلاش! 👋</h2>
-            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">نمای کلی وضعیت دروس، ددلاین‌های پیش‌رو و میزان مطالعه شما در ترم جاری</p>
+            <h2 class="page-title">سلام، دانشجوی پرتلاش! <span class="wave-emoji">👋</span></h2>
+            <p class="page-subtitle">نمای کلی وضعیت دروس، ددلاین‌های پیش‌رو و میزان مطالعه شما</p>
           </div>
-          <button type="button" onclick="navigateTo('courses')" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm shadow-indigo-500/25 transition-all">
-            <span>＋</span>
-            <span>افزودن تکلیف جدید</span>
+          <button type="button" onclick="navigateTo('courses')" class="btn btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            تکلیف جدید
           </button>
         </div>
 
-        <!-- کارت‌های آمار سریع -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-          <div class="stat-card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">تعداد دروس فعال</span>
-              <span class="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center">📚</span>
+        <!-- کارت‌های آمار -->
+        <div class="stats-grid">
+          <div class="stat-card" data-accent="blue">
+            <div class="stat-card-top">
+              <span class="stat-label">دروس فعال</span>
+              <div class="stat-icon blue">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              </div>
             </div>
-            <div id="stat-courses-count" class="text-3xl font-extrabold mt-3 text-slate-900 dark:text-white">۰</div>
-            <div class="text-xs text-slate-400 mt-1">درس تعریف‌شده در ترم</div>
+            <div id="stat-courses-count" class="stat-value">۰</div>
+            <div class="stat-hint">درس تعریف‌شده در ترم</div>
           </div>
 
-          <div class="stat-card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">تکالیف باقیمانده</span>
-              <span class="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center">📝</span>
+          <div class="stat-card" data-accent="amber">
+            <div class="stat-card-top">
+              <span class="stat-label">تکالیف باقیمانده</span>
+              <div class="stat-icon amber">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              </div>
             </div>
-            <div id="stat-pending-count" class="text-3xl font-extrabold mt-3 text-slate-900 dark:text-white">۰</div>
-            <div class="text-xs text-slate-400 mt-1">تکلیف در انتظار انجام</div>
+            <div id="stat-pending-count" class="stat-value">۰</div>
+            <div class="stat-hint">تکلیف در انتظار انجام</div>
           </div>
 
-          <div class="stat-card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">درصد پیشرفت ترم</span>
-              <span class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">🎯</span>
+          <div class="stat-card" data-accent="emerald">
+            <div class="stat-card-top">
+              <span class="stat-label">پیشرفت ترم</span>
+              <div class="stat-icon emerald">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              </div>
             </div>
-            <div id="stat-progress-percent" class="text-3xl font-extrabold mt-3 text-slate-900 dark:text-white">۰٪</div>
-            <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full mt-2.5 overflow-hidden">
-              <div id="stat-progress-bar" class="h-full bg-gradient-to-l from-emerald-500 to-teal-500 rounded-full transition-all duration-500" style="width: 0%"></div>
-            </div>
+            <div id="stat-progress-percent" class="stat-value">۰٪</div>
+            <div class="progress-track"><div id="stat-progress-bar" class="progress-fill" style="width:0%"></div></div>
           </div>
 
-          <div class="stat-card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">مجموع ساعات مطالعه</span>
-              <span class="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">⏱️</span>
+          <div class="stat-card" data-accent="violet">
+            <div class="stat-card-top">
+              <span class="stat-label">ساعات مطالعه</span>
+              <div class="stat-icon violet">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </div>
             </div>
-            <div id="stat-study-hours" class="text-3xl font-extrabold mt-3 text-slate-900 dark:text-white">۰ ساعت</div>
-            <div id="stat-sessions-count" class="text-xs text-slate-400 mt-1">۰ جلسه تمرکز ثبت‌شده</div>
+            <div id="stat-study-hours" class="stat-value">۰</div>
+            <div id="stat-sessions-count" class="stat-hint">۰ جلسه ثبت‌شده</div>
           </div>
         </div>
 
-        <!-- ردیف دوم داشبورد: تکالیف نزدیک + میانبر پومودورو -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <!-- لیست تکالیف نزدیک به ددلاین -->
-          <div class="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6">
-            <div class="flex items-center justify-between mb-4">
+        <!-- ردیف دوم -->
+        <div class="dashboard-bottom">
+          <!-- لیست تکالیف نزدیک -->
+          <div class="card dash-upcoming">
+            <div class="card-header">
               <div>
-                <h3 class="text-base font-bold text-slate-900 dark:text-white">تکالیف نزدیک به ددلاین</h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">برای ثبت سریع انجام، تیک کنار تکلیف را بزنید</p>
+                <h3 class="card-title">تکالیف نزدیک به ددلاین</h3>
+                <p class="card-desc">تیک کنار تکلیف بزنید تا انجام‌شده ثبت شود</p>
               </div>
-              <button type="button" onclick="navigateTo('courses')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
-                مشاهده همه ←
-              </button>
+              <button type="button" onclick="navigateTo('courses')" class="card-link">مشاهده همه</button>
             </div>
-            <div id="dashboard-upcoming-list" class="space-y-3"></div>
+            <div id="dashboard-upcoming-list" class="task-list"></div>
           </div>
 
-          <!-- میانبر شروع سریع تایمر تمرکز -->
-          <div class="bg-gradient-to-br from-indigo-600 via-blue-600 to-indigo-700 text-white rounded-2xl p-6 flex flex-col justify-between shadow-lg shadow-indigo-600/20">
-            <div>
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-semibold backdrop-blur-sm">
-                🍅 تکنیک پومودورو
-              </span>
-              <h3 class="text-xl font-extrabold mt-4">شروع سریع اتاق تمرکز</h3>
-              <p class="text-sm text-indigo-100 mt-2 leading-relaxed">
-                یک تکلیف را انتخاب کنید و با ۲۵ دقیقه تمرکز عمیق بدون حواس‌پرتی، کارهای عقب‌مانده را تمام کنید.
-              </p>
-            </div>
-
-            <div class="mt-6 space-y-3">
-              <div class="bg-white/10 rounded-xl p-3.5 backdrop-blur-sm">
-                <div class="text-xs text-indigo-100">وضعیت فعلی تایمر</div>
-                <div id="dashboard-timer-preview" class="text-2xl font-extrabold tracking-wider mt-1" dir="ltr">25:00</div>
+          <!-- میانبر پومودورو -->
+          <div class="pomodoro-shortcut">
+            <div class="pomodoro-shortcut-bg"></div>
+            <div class="pomodoro-shortcut-content">
+              <span class="pomodoro-badge">🍅 تکنیک پومودورو</span>
+              <h3 class="pomodoro-title">شروع سریع اتاق تمرکز</h3>
+              <p class="pomodoro-desc">یک تکلیف را انتخاب کنید و با ۲۵ دقیقه تمرکز عمیق، کارها را تمام کنید.</p>
+              <div class="pomodoro-preview">
+                <div class="pomodoro-preview-label">وضعیت تایمر</div>
+                <div id="dashboard-timer-preview" class="pomodoro-preview-time" dir="ltr">25:00</div>
               </div>
-              <button type="button" onclick="quickStartFocus()" class="w-full py-3 px-4 rounded-xl bg-white text-indigo-700 hover:bg-indigo-50 font-bold text-sm shadow-sm transition-colors">
-                ورود به اتاق تمرکز و شروع ⏱️
+              <button type="button" onclick="quickStartFocus()" class="btn btn-white">
+                ورود به اتاق تمرکز
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
               </button>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- ۲. صفحه مدیریت دروس و تکالیف -->
-      <section id="page-courses" class="page-section hidden space-y-6">
-        <div>
-          <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">مدیریت دروس و تکالیف</h2>
-          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">دروس ترم خود را تعریف کنید و تکالیف و امتحانات را با ددلاین و اولویت مدیریت نمایید</p>
+      <!-- ========== ۲. دروس و تکالیف ========== -->
+      <section id="page-courses" class="page-section hidden">
+        <div class="page-header">
+          <div>
+            <h2 class="page-title">دروس و تکالیف</h2>
+            <p class="page-subtitle">دروس ترم را تعریف و تکالیف را با ددلاین و اولویت مدیریت کنید</p>
+          </div>
         </div>
 
-        <!-- فرم‌های افزودن درس و تکلیف -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <!-- فرم افزودن درس -->
-          <div class="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
-            <h3 class="text-base font-bold text-slate-900 dark:text-white mb-4">＋ افزودن درس جدید</h3>
-            <form id="course-form" class="space-y-3.5">
-              <div>
-                <label for="course-name" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">نام درس</label>
-                <input id="course-name" type="text" required placeholder="مثلاً: ساختمان داده‌ها" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-              </div>
-              <div>
-                <label for="course-instructor" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">نام استاد</label>
-                <input id="course-instructor" type="text" required placeholder="مثلاً: دکتر احمدی" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">رنگ برچسب درس</label>
-                <div id="course-color-picker" class="flex items-center gap-2.5">
-                  <button type="button" data-color="#4f46e5" class="color-dot active w-7 h-7 rounded-full bg-indigo-600 ring-offset-2 dark:ring-offset-slate-900"></button>
-                  <button type="button" data-color="#0ea5e9" class="color-dot w-7 h-7 rounded-full bg-sky-500 ring-offset-2 dark:ring-offset-slate-900"></button>
-                  <button type="button" data-color="#10b981" class="color-dot w-7 h-7 rounded-full bg-emerald-500 ring-offset-2 dark:ring-offset-slate-900"></button>
-                  <button type="button" data-color="#f59e0b" class="color-dot w-7 h-7 rounded-full bg-amber-500 ring-offset-2 dark:ring-offset-slate-900"></button>
-                  <button type="button" data-color="#ec4899" class="color-dot w-7 h-7 rounded-full bg-pink-500 ring-offset-2 dark:ring-offset-slate-900"></button>
-                  <button type="button" data-color="#8b5cf6" class="color-dot w-7 h-7 rounded-full bg-violet-500 ring-offset-2 dark:ring-offset-slate-900"></button>
+        <div class="courses-layout">
+          <!-- پنل سمت راست: فرم درس + لیست دروس -->
+          <div class="courses-sidebar-panel">
+            <div class="card">
+              <h3 class="card-title mb-4">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                افزودن درس جدید
+              </h3>
+              <form id="course-form" class="form-stack">
+                <div class="form-field">
+                  <label for="course-name" class="form-label">نام درس</label>
+                  <input id="course-name" type="text" required placeholder="مثلاً: ساختمان داده‌ها" class="form-input" />
                 </div>
-              </div>
-              <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 dark:bg-indigo-600 hover:bg-slate-800 dark:hover:bg-indigo-700 text-white text-sm font-semibold transition-colors">
-                ثبت درس جدید
-              </button>
-            </form>
+                <div class="form-field">
+                  <label for="course-instructor" class="form-label">نام استاد</label>
+                  <input id="course-instructor" type="text" required placeholder="مثلاً: دکتر احمدی" class="form-input" />
+                </div>
+                <div class="form-field">
+                  <label class="form-label">رنگ برچسب</label>
+                  <div id="course-color-picker" class="color-picker">
+                    <button type="button" data-color="#6366f1" class="color-dot active" style="--dot-color:#6366f1"></button>
+                    <button type="button" data-color="#0ea5e9" class="color-dot" style="--dot-color:#0ea5e9"></button>
+                    <button type="button" data-color="#10b981" class="color-dot" style="--dot-color:#10b981"></button>
+                    <button type="button" data-color="#f59e0b" class="color-dot" style="--dot-color:#f59e0b"></button>
+                    <button type="button" data-color="#ec4899" class="color-dot" style="--dot-color:#ec4899"></button>
+                    <button type="button" data-color="#8b5cf6" class="color-dot" style="--dot-color:#8b5cf6"></button>
+                    <button type="button" data-color="#ef4444" class="color-dot" style="--dot-color:#ef4444"></button>
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-dark w-full">ثبت درس جدید</button>
+              </form>
+            </div>
 
-            <!-- لیست دروس -->
-            <div class="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800">
-              <div class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-3">دروس ثبت‌شده ترم</div>
-              <div id="courses-list" class="space-y-2 max-h-60 overflow-y-auto pl-1"></div>
+            <div class="card">
+              <h3 class="card-title mb-3">دروس ثبت‌شده</h3>
+              <div id="courses-list" class="courses-registered-list"></div>
             </div>
           </div>
 
-          <!-- فرم افزودن تکلیف + لیست تکالیف -->
-          <div class="lg:col-span-7 space-y-6">
-            <!-- فرم افزودن تکلیف -->
-            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
-              <h3 class="text-base font-bold text-slate-900 dark:text-white mb-4">📝 افزودن تکلیف یا امتحان جدید</h3>
-              <form id="task-form" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div class="sm:col-span-2">
-                  <label for="task-title" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">عنوان تکلیف</label>
-                  <input id="task-title" type="text" required placeholder="مثلاً: پیاده‌سازی الگوریتم دایکسترا" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <!-- پنل اصلی: فرم تکلیف + لیست -->
+          <div class="courses-main-panel">
+            <div class="card">
+              <h3 class="card-title mb-4">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                افزودن تکلیف جدید
+              </h3>
+              <form id="task-form" class="task-form-grid">
+                <div class="form-field col-span-full">
+                  <label for="task-title" class="form-label">عنوان تکلیف</label>
+                  <input id="task-title" type="text" required placeholder="مثلاً: پیاده‌سازی الگوریتم دایکسترا" class="form-input" />
                 </div>
-                <div>
-                  <label for="task-course" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">انتخاب درس</label>
-                  <select id="task-course" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+                <div class="form-field">
+                  <label for="task-course" class="form-label">درس مرتبط</label>
+                  <select id="task-course" required class="form-input"></select>
                 </div>
-                <div>
-                  <label for="task-priority" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">اولویت</label>
-                  <select id="task-priority" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                    <option value="high">بالا 🔴</option>
-                    <option value="medium" selected>متوسط 🟡</option>
-                    <option value="low">پایین 🟢</option>
+                <div class="form-field">
+                  <label for="task-priority" class="form-label">اولویت</label>
+                  <select id="task-priority" class="form-input">
+                    <option value="high">بالا — فوری</option>
+                    <option value="medium" selected>متوسط</option>
+                    <option value="low">پایین — عادی</option>
                   </select>
                 </div>
-                <div>
-                  <label for="task-due" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">تاریخ ددلاین</label>
-                  <input id="task-due" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <div class="form-field">
+                  <label for="task-due" class="form-label">تاریخ ددلاین</label>
+                  <input id="task-due" type="date" required class="form-input" />
                 </div>
-                <div class="flex items-end">
-                  <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm shadow-indigo-500/20 transition-colors">
-                    افزودن به فهرست تکالیف
-                  </button>
+                <div class="form-field flex items-end">
+                  <button type="submit" class="btn btn-primary w-full">افزودن تکلیف</button>
                 </div>
               </form>
             </div>
 
-            <!-- فهرست و فیلتر تکالیف -->
-            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-                <h3 class="text-base font-bold text-slate-900 dark:text-white">فهرست تکالیف</h3>
-                <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800" id="task-filters">
-                  <button type="button" data-filter="all" class="filter-btn active px-3 py-1.5 rounded-lg text-xs font-semibold">همه</button>
-                  <button type="button" data-filter="pending" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold">انجام‌نشده</button>
-                  <button type="button" data-filter="completed" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold">انجام‌شده</button>
+            <div class="card">
+              <div class="card-header mb-4">
+                <h3 class="card-title">فهرست تکالیف</h3>
+                <div class="filter-tabs" id="task-filters">
+                  <button type="button" data-filter="all" class="filter-tab active">همه</button>
+                  <button type="button" data-filter="pending" class="filter-tab">در انتظار</button>
+                  <button type="button" data-filter="completed" class="filter-tab">انجام‌شده</button>
                 </div>
               </div>
-              <div id="tasks-list" class="space-y-3"></div>
+              <div id="tasks-list" class="task-list"></div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- ۳. صفحه اتاق تمرکز (پومودورو) -->
-      <section id="page-focus" class="page-section hidden space-y-6">
-        <div>
-          <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">اتاق تمرکز (پومودورو)</h2>
-          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">تکلیف هدف را انتخاب کنید، تایمر را روشن کنید و زمان مطالعه خود را به‌صورت خودکار ثبت نمایید</p>
+      <!-- ========== ۳. اتاق تمرکز ========== -->
+      <section id="page-focus" class="page-section hidden">
+        <div class="page-header">
+          <div>
+            <h2 class="page-title">اتاق تمرکز</h2>
+            <p class="page-subtitle">تکلیف هدف را انتخاب کنید و تایمر پومودورو را روشن نمایید</p>
+          </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <!-- کارت اصلی تایمر -->
-          <div class="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 flex flex-col items-center text-center">
-            <!-- انتخاب حالت تمرکز / استراحت -->
-            <div class="inline-flex p-1.5 rounded-2xl bg-slate-100 dark:bg-slate-800 mb-6">
-              <button type="button" id="mode-focus-btn" onclick="switchTimerMode('focus')" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm transition-all">
-                تمرکز (۲۵ دقیقه)
-              </button>
-              <button type="button" id="mode-break-btn" onclick="switchTimerMode('break')" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-400 transition-all">
-                استراحت (۵ دقیقه)
-              </button>
+        <div class="focus-layout">
+          <!-- تایمر اصلی -->
+          <div class="card focus-timer-card">
+            <div class="timer-mode-tabs">
+              <button type="button" id="mode-focus-btn" onclick="switchTimerMode('focus')" class="timer-mode-tab active">تمرکز · ۲۵ دقیقه</button>
+              <button type="button" id="mode-break-btn" onclick="switchTimerMode('break')" class="timer-mode-tab">استراحت · ۵ دقیقه</button>
             </div>
 
-            <!-- حلقه پیشرفت تایمر -->
-            <div class="relative w-60 h-60 flex items-center justify-center my-2">
-              <svg class="w-full h-full -rotate-90" viewBox="0 0 220 220">
-                <circle cx="110" cy="110" r="96" fill="none" stroke="currentColor" stroke-width="10" class="text-slate-100 dark:text-slate-800" />
-                <circle id="timer-progress-ring" cx="110" cy="110" r="96" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-dasharray="603.19" stroke-dashoffset="0" class="text-indigo-600 dark:text-indigo-400 transition-all duration-500" />
+            <div class="timer-ring-wrapper">
+              <svg class="timer-ring-svg" viewBox="0 0 240 240">
+                <defs>
+                  <linearGradient id="ring-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#818cf8"/>
+                    <stop offset="100%" stop-color="#6366f1"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="120" cy="120" r="104" class="timer-track"/>
+                <circle id="timer-progress-ring" cx="120" cy="120" r="104" class="timer-progress" stroke-dasharray="653.45" stroke-dashoffset="0"/>
               </svg>
-              <div class="absolute inset-0 flex flex-col items-center justify-center">
-                <span id="timer-mode-label" class="text-xs font-semibold text-slate-400 mb-1">زمان تمرکز</span>
-                <span id="timer-display" class="text-5xl font-extrabold tracking-wider text-slate-900 dark:text-white" dir="ltr">25:00</span>
+              <div class="timer-center">
+                <span id="timer-mode-label" class="timer-center-label">تمرکز</span>
+                <span id="timer-display" class="timer-center-time" dir="ltr">25:00</span>
+                <span class="timer-center-sub">دقیقه : ثانیه</span>
               </div>
             </div>
 
-            <!-- دکمه‌های کنترل تایمر -->
-            <div class="flex flex-wrap items-center justify-center gap-3 mt-6">
-              <button type="button" id="timer-start-btn" onclick="startTimer()" class="px-7 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md shadow-indigo-500/25 transition-all">
-                ▶ شروع
+            <div class="timer-controls">
+              <button type="button" id="timer-start-btn" onclick="startTimer()" class="btn btn-primary btn-lg">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                شروع تمرکز
               </button>
-              <button type="button" id="timer-pause-btn" onclick="pauseTimer()" class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm transition-all hidden">
-                ⏸ توقف
+              <button type="button" id="timer-pause-btn" onclick="pauseTimer()" class="btn btn-amber btn-lg hidden">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+                توقف
               </button>
-              <button type="button" onclick="resetTimer()" class="px-5 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-sm transition-all">
-                ↺ ریست
+              <button type="button" onclick="resetTimer()" class="btn btn-ghost btn-lg">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                ریست
               </button>
             </div>
 
-            <!-- ثبت دستی جلسه برای تست سریع در دمو -->
-            <div class="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 w-full flex flex-col sm:flex-row items-center justify-between gap-3">
-              <span class="text-xs text-slate-500 dark:text-slate-400">نیاز به ثبت فوری زمان مطالعه دارید؟</span>
-              <button type="button" onclick="logManualSession()" class="px-4 py-2 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 text-xs font-bold transition-colors">
-                ＋ ذخیره دستی ۲۵ دقیقه مطالعه
-              </button>
+            <div class="manual-session-row">
+              <span>ثبت فوری زمان مطالعه</span>
+              <button type="button" onclick="logManualSession()" class="btn btn-outline-primary btn-sm">ذخیره ۲۵ دقیقه</button>
             </div>
           </div>
 
-          <!-- انتخاب هدف جلسه و تاریخچه جلسات امروز -->
-          <div class="lg:col-span-5 space-y-6">
-            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
-              <h3 class="text-base font-bold text-slate-900 dark:text-white mb-2">🎯 هدف این جلسه مطالعه</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">تکلیفی که روی آن تمرکز می‌کنید را انتخاب کنید تا زمان مطالعه به درس مربوطه اضافه شود.</p>
-              <select id="focus-task-select" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
-              <div id="focus-selected-info" class="mt-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 text-xs text-slate-600 dark:text-slate-300"></div>
+          <!-- پنل کناری -->
+          <div class="focus-side">
+            <div class="card">
+              <h3 class="card-title mb-2">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+                هدف جلسه مطالعه
+              </h3>
+              <p class="card-desc mb-3">تکلیفی که روی آن تمرکز می‌کنید را انتخاب نمایید.</p>
+              <select id="focus-task-select" class="form-input"></select>
+              <div id="focus-selected-info" class="focus-info-box"></div>
             </div>
 
-            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
-              <h3 class="text-base font-bold text-slate-900 dark:text-white mb-3">🕒 آخرین جلسات ثبت‌شده</h3>
-              <div id="recent-sessions-list" class="space-y-2.5 max-h-64 overflow-y-auto"></div>
+            <div class="card">
+              <h3 class="card-title mb-3">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                آخرین جلسات
+              </h3>
+              <div id="recent-sessions-list" class="sessions-list"></div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- ۴. صفحه گزارش و آمار مطالعه -->
-      <section id="page-analytics" class="page-section hidden space-y-6">
-        <div>
-          <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">گزارش و آمار مطالعه</h2>
-          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">تحلیل روند ساعات مطالعه هفتگی و وضعیت پیشرفت تکالیف شما</p>
+      <!-- ========== ۴. آمار مطالعه ========== -->
+      <section id="page-analytics" class="page-section hidden">
+        <div class="page-header">
+          <div>
+            <h2 class="page-title">گزارش و آمار مطالعه</h2>
+            <p class="page-subtitle">تحلیل روند ساعات مطالعه و وضعیت پیشرفت تکالیف شما</p>
+          </div>
         </div>
 
-        <!-- بنر پیام انگیزشی -->
-        <div id="motivational-banner" class="rounded-2xl p-5 bg-gradient-to-l from-indigo-600 to-blue-600 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md shadow-indigo-500/20">
-          <div class="flex items-start gap-3.5">
-            <div id="motivational-emoji" class="text-3xl">🚀</div>
+        <!-- بنر انگیزشی -->
+        <div id="motivational-banner" class="motivation-banner">
+          <div class="motivation-content">
+            <div id="motivational-emoji" class="motivation-emoji">🚀</div>
             <div>
-              <h3 id="motivational-title" class="text-base font-extrabold">پیشرفت عالی!</h3>
-              <p id="motivational-text" class="text-sm text-indigo-100 mt-1"></p>
+              <h3 id="motivational-title" class="motivation-title">پیشرفت عالی!</h3>
+              <p id="motivational-text" class="motivation-text"></p>
             </div>
           </div>
-          <div class="text-left sm:text-center bg-white/15 px-4 py-2.5 rounded-xl backdrop-blur-sm shrink-0">
-            <div class="text-[11px] text-indigo-100">نرخ تکمیل تکالیف</div>
-            <div id="analytics-completion-badge" class="text-xl font-extrabold">۰٪</div>
+          <div class="motivation-badge">
+            <div class="motivation-badge-label">نرخ تکمیل</div>
+            <div id="analytics-completion-badge" class="motivation-badge-value">۰٪</div>
           </div>
         </div>
 
-        <!-- نمودارها -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div class="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6">
-            <h3 class="text-base font-bold text-slate-900 dark:text-white mb-1">ساعات مطالعه در روزهای هفته</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">مجموع ساعات تمرکز ثبت‌شده از شنبه تا جمعه</p>
-            <div class="h-72 relative">
-              <canvas id="weekly-hours-chart"></canvas>
-            </div>
+        <div class="charts-grid">
+          <div class="card chart-card-wide">
+            <h3 class="card-title mb-1">ساعات مطالعه در هفته</h3>
+            <p class="card-desc mb-4">مجموع ساعات تمرکز ثبت‌شده از شنبه تا جمعه</p>
+            <div class="chart-wrapper"><canvas id="weekly-hours-chart"></canvas></div>
           </div>
-
-          <div class="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6">
-            <h3 class="text-base font-bold text-slate-900 dark:text-white mb-1">وضعیت تکالیف ترم</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">نسبت تکالیف تکمیل‌شده در برابر باقیمانده</p>
-            <div class="h-72 relative flex items-center justify-center">
-              <canvas id="tasks-status-chart"></canvas>
-            </div>
+          <div class="card chart-card-narrow">
+            <h3 class="card-title mb-1">وضعیت تکالیف</h3>
+            <p class="card-desc mb-4">تکمیل‌شده در برابر باقیمانده</p>
+            <div class="chart-wrapper doughnut-wrapper"><canvas id="tasks-status-chart"></canvas></div>
           </div>
         </div>
       </section>
+
     </main>
   </div>
 
